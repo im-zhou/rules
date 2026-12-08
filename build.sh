@@ -79,7 +79,7 @@ sort -u domain_group.list -o dist/domain_group.list
 sort -u domain_funny.list -o dist/domain_funny.list
 
 echo "Step: Exclude IP ranges"
-# Subtract CIDR ranges before producing either ipcidr_group output format.
+# Subtract CIDR ranges before producing all ipcidr_group output formats.
 go run -C geoip ./ convert -c ../ipcidr-filter.json
 
 echo "Step: convert to mrs"
@@ -88,6 +88,7 @@ echo "Step: convert to mrs"
 ./mihomo convert-ruleset ipcidr text dist/ipcidr_group.list dist/ipcidr_group.mrs
 
 echo ">>> build Dat"
+go run -C geoip ./ convert -c ../ipcidr-group.json
 buildGeoASN
 buildGeoEU
 split_rules "1.list" "lite-ip.list" "lite-domain/lite"

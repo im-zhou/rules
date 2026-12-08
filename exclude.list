@@ -1,4 +1,4 @@
-# CIDRs excluded from ipcidr_group.list and ipcidr_group.mrs.
+# CIDRs excluded from ipcidr_group.list, ipcidr_group.mrs and ipcidr_group.dat.
 # One IPv4 or IPv6 CIDR per line; blank lines and # comments are allowed.
 # Applied after merging ASNLIST, regardless of the originating ASN.
 45.248.8.0/22   # Jangsu Bangrun Network Technology Co.,Ltd.

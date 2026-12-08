@@ -1,0 +1,22 @@
+{
+  "input": [
+    {
+      "type": "text",
+      "action": "add",
+      "args": {
+        "name": "ipcidr_group",
+        "uri": "../dist/ipcidr_group.list"
+      }
+    }
+  ],
+  "output": [
+    {
+      "type": "v2rayGeoIPDat",
+      "action": "output",
+      "args": {
+        "outputDir": "../dist",
+        "outputName": "ipcidr_group.dat"
+      }
+    }
+  ]
+}
