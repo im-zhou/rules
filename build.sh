@@ -90,6 +90,7 @@ echo "Step: convert to mrs"
 echo ">>> build Dat"
 go run -C geoip ./ convert -c ../ipcidr-group.json
 buildGeoASN
+buildIPCIDRASN
 buildGeoEU
 split_rules "1.list" "lite-ip.list" "lite-domain/lite"
 go run -C geoip ./ convert -c ../lite-ip.json

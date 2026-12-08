@@ -39,8 +39,12 @@ function download_mihomo() {
     return 1
 }
 
-function buildGeoASN() {
+function buildASNDat() {
+    local output_name="$1"
+    local exclude_file="$2"
+    shift 2
     local asn_dir="dist/meta/asn"
+    local config_file="${output_name}.json"
     local file base number name
     local first=1
     local -a asn_files=()
@@ -48,7 +52,7 @@ function buildGeoASN() {
         echo "[ERROR] ASN directory not found: $asn_dir" >&2
         return 1
     fi
-    for file in "$asn_dir"/AS*.list; do
+    for file in "$@"; do
         [[ -f "$file" && -s "$file" ]] || continue
         base="${file##*/}"
         [[ "$base" =~ ^AS([1-9][0-9]{0,9})\.list$ ]] || continue
@@ -62,7 +66,11 @@ function buildGeoASN() {
         echo "[ERROR] No valid non-empty ASN lists found in $asn_dir" >&2
         return 1
     fi
-    echo ">>> generate geoasn.json (${#asn_files[@]} ASN lists)"
+    if [[ -n "$exclude_file" && ! -f "$exclude_file" ]]; then
+        echo "[ERROR] Exclusion list not found: $exclude_file" >&2
+        return 1
+    fi
+    echo ">>> generate $config_file (${#asn_files[@]} ASN lists)"
     {
         printf '{\n  "input": [\n'
         for file in "${asn_files[@]}"; do
@@ -75,9 +83,12 @@ function buildGeoASN() {
                 printf ',\n'
             fi
             printf '    {\n      "type": "text",\n      "action": "add",\n      "args": {\n        "name": "%s",\n        "uri": "../%s"\n      }\n    }' "$name" "$file"
+            if [[ -n "$exclude_file" ]]; then
+                printf ',\n    {\n      "type": "text",\n      "action": "remove",\n      "args": {\n        "name": "%s",\n        "uri": "../%s"\n      }\n    }' "$name" "$exclude_file"
+            fi
         done
         printf '\n'
-        cat <<'EOF'
+        cat <<EOF
   ],
   "output": [
     {
@@ -85,14 +96,27 @@ function buildGeoASN() {
       "action": "output",
       "args": {
         "outputDir": "../dist",
-        "outputName": "geoasn.dat"
+        "outputName": "${output_name}.dat"
       }
     }
   ]
 }
 EOF
-    } > geoasn.json
-    go run -C geoip ./ convert -c ../geoasn.json
+    } > "$config_file"
+    go run -C geoip ./ convert -c "../$config_file"
+}
+
+function buildGeoASN() {
+    buildASNDat "geoasn" "" dist/meta/asn/AS*.list
+}
+
+function buildIPCIDRASN() {
+    local asn
+    local -a asn_files=()
+    for asn in "${ASNLIST[@]}"; do
+        asn_files+=("dist/meta/asn/${asn}.list")
+    done
+    buildASNDat "ipcidr_asn" "exclude.list" "${asn_files[@]}"
 }
 
 function buildGeoEU() {
