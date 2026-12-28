@@ -11,7 +11,6 @@ ADD=(
     luci-app-ttyd
     luci-theme-argon
     bash
-    kmod-aic8800-usb
     kmod-mt7601u
     kmod-mt7921u
     luci-proto-relay
@@ -34,6 +33,8 @@ ADD=(
     xz-utils
 )
 DROP=(
+    luci-theme-design
+    luci-app-design-config
     luci-app-ddns
     ddns-scripts_aliyun
     ddns-scripts_dnspod
